@@ -1,0 +1,32 @@
+# Python virtual environments
+.venv/
+.venv_old/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# PyCharm
+.idea/
+
+# macOS
+.DS_Store
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Local databases
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Build files
+build/
+dist/
+
+# Logs
+*.log
