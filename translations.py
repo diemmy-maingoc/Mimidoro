@@ -48,6 +48,9 @@ TRANSLATIONS = {
         "current_streak": "Current Streak",
         "longest_streak": "Longest Streak",
         "days": "days",
+        "today_focus": "Focus Time",
+        "today_pomodoros": "Pomodoros",
+        "tasks_completed": "Tasks Completed",
     },
 
     "vi": {
@@ -99,5 +102,8 @@ TRANSLATIONS = {
         "current_streak": "Chuỗi ngày hiện tại",
         "longest_streak": "Chuỗi ngày dài nhất",
         "days": "ngày",
+        "today_focus": "Thời gian tập trung",
+        "today_pomodoros": "Số Pomodoro",
+        "tasks_completed": "Công việc hoàn thành",
     }
 }

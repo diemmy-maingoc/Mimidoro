@@ -11,6 +11,10 @@ from settings import load_settings, save_settings
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 
+from pathlib import Path
+from PIL import Image
+
+
 import tkinter as tk
 
 # Application colors
@@ -19,6 +23,9 @@ DARK_BG = "#24212B"
 
 TOMATO_COLOR = "#E76F68"
 CAT_COLOR = "#D9A77B"
+
+BASE_DIR = Path(__file__).resolve().parent
+IMAGE_DIR = BASE_DIR / "assets" / "images"
 
 
 class MimidoroApp(ctk.CTk):
@@ -57,6 +64,9 @@ class MimidoroApp(ctk.CTk):
         # Currently selected task
         self.active_task_id = None
 
+        # Load character assets
+        self.load_characters()
+
         # Build interface
         self.create_widgets()
 
@@ -92,7 +102,7 @@ class MimidoroApp(ctk.CTk):
         # App title
         self.title_label = ctk.CTkLabel(
             self.main_frame,
-            text="🐱🍅 Mimidoro",
+            text="Mimidoro",
             font=ctk.CTkFont(
                 size=26,
                 weight="bold"
@@ -130,8 +140,8 @@ class MimidoroApp(ctk.CTk):
         # Character
         self.character_label = ctk.CTkLabel(
             tab,
-            text="🍅",
-            font=ctk.CTkFont(size=55)
+            text="",
+            image=self.tomato_image
         )
         self.character_label.pack(pady=(10, 0))
 
@@ -606,9 +616,16 @@ class MimidoroApp(ctk.CTk):
         # Update character and session
         if self.timer.mode == "focus":
 
-            self.character_label.configure(
-                text="🍅"
-            )
+            if self.tomato_image is not None:
+                self.character_label.configure(
+                    image=self.tomato_image,
+                    text=""
+                )
+            else:
+                self.character_label.configure(
+                    image=None,
+                    text="🍅"
+                )
 
             self.mode_label.configure(
                 text=self.t("focus"),
@@ -621,9 +638,16 @@ class MimidoroApp(ctk.CTk):
 
         else:
 
-            self.character_label.configure(
-                text="🐱"
-            )
+            if self.cat_image is not None:
+                self.character_label.configure(
+                    image=self.cat_image,
+                    text=""
+                )
+            else:
+                self.character_label.configure(
+                    image=None,
+                    text="🐱"
+                )
 
             mode_key = (
                 "short_break"
@@ -1060,15 +1084,15 @@ class MimidoroApp(ctk.CTk):
         minutes = remainder // 60
 
         self.focus_stats_label.configure(
-            text=f"🍅 Focus Time: {hours}h {minutes}m"
+            text=f"🍅 {self.t('today_focus')}: {hours}h {minutes}m"
         )
 
         self.session_stats_label.configure(
-            text=f"⏱️ Pomodoros: {today['sessions']}"
+            text=f"⏱️ {self.t('today_pomodoros')}: {today['sessions']}"
         )
 
         self.task_stats_label.configure(
-            text=f"✅ Tasks Completed: {completed_tasks}"
+            text=f"✅ {self.t('tasks_completed')}: {completed_tasks}"
         )
 
         # Monthly statistics
@@ -1223,6 +1247,33 @@ class MimidoroApp(ctk.CTk):
             padx=5,
             pady=5
         )
+
+    def load_characters(self):
+        """Load Mimidoro character images."""
+
+        tomato_path = IMAGE_DIR / "tomato.png"
+        cat_path = IMAGE_DIR / "cat.png"
+
+        self.tomato_image = None
+        self.cat_image = None
+
+        if tomato_path.exists():
+            tomato = Image.open(tomato_path).convert("RGBA")
+
+            self.tomato_image = ctk.CTkImage(
+                light_image=tomato,
+                dark_image=tomato,
+                size=(120, 120)
+            )
+
+        if cat_path.exists():
+            cat = Image.open(cat_path).convert("RGBA")
+
+            self.cat_image = ctk.CTkImage(
+                light_image=cat,
+                dark_image=cat,
+                size=(120, 120)
+            )
 if __name__ == "__main__":
     app = MimidoroApp()
     app.mainloop()
