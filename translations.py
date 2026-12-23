@@ -42,6 +42,12 @@ TRANSLATIONS = {
         "weekly_focus": "Focus Time - Last 7 Days",
         "focus_minutes": "Minutes",
         "no_focus_data": "No focus sessions yet",
+        "monthly_stats": "This Month",
+        "monthly_focus": "Monthly Focus Time",
+        "monthly_sessions": "Monthly Pomodoros",
+        "current_streak": "Current Streak",
+        "longest_streak": "Longest Streak",
+        "days": "days",
     },
 
     "vi": {
@@ -87,5 +93,11 @@ TRANSLATIONS = {
         "weekly_focus": "Thời gian tập trung - 7 ngày gần nhất",
         "focus_minutes": "Phút",
         "no_focus_data": "Chưa có phiên tập trung nào",
+        "monthly_stats": "Tháng này",
+        "monthly_focus": "Thời gian tập trung trong tháng",
+        "monthly_sessions": "Pomodoro trong tháng",
+        "current_streak": "Chuỗi ngày hiện tại",
+        "longest_streak": "Chuỗi ngày dài nhất",
+        "days": "ngày",
     }
 }

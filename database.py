@@ -1,6 +1,6 @@
 import sqlite3
 from pathlib import Path
-from datetime import datetime
+from datetime import datetime, date, timedelta
 
 
 APP_DIR = Path.home() / "Library" / "Application Support" / "Mimidoro"
@@ -152,3 +152,75 @@ class Database:
                 })
 
         return results
+
+    def get_monthly_stats(self):
+        today = datetime.now().astimezone().date()
+        month_prefix = today.strftime("%Y-%m")
+
+        with self.connect() as conn:
+            result = conn.execute("""
+              SELECT 
+                  COUNT(*) AS sessions,
+                  COALESCE(SUM(duration_seconds), 0) AS seconds
+              FROM focus_sessions
+              WHERE substr(completed_at, 1, 7) = ?
+            """, (month_prefix,)).fetchone()
+
+        return {
+            "sessions": result[0],
+            "seconds": result[1]
+        }
+
+    def get_study_streak(self):
+        with self.connect() as conn:
+            rows = conn.execute("""
+                SELECT DISTINCT substr(completed_at, 1, 10)
+                FROM focus_sessions
+                ORDER BY 1 ASC
+            """).fetchall()
+
+        study_days = {
+            date.fromisoformat(row[0])
+            for row in rows
+        }
+
+        if not study_days:
+            return {
+                "current": 0,
+                "longest": 0
+            }
+
+        today = datetime.now().astimezone().date()
+
+        # Calculate current streak
+        current = 0
+
+        if today in study_days:
+            check_day = today
+        elif today - timedelta(days=1) in study_days:
+            check_day = today - timedelta(days=1)
+        else:
+            check_day = None
+
+        while check_day is not None and check_day in study_days:
+            current += 1
+            check_day -= timedelta(days=1)
+
+        # Calculate longest streak
+        longest = 0
+        streak = 0
+        previous_day = None
+
+        for day in sorted(study_days):
+            if previous_day is not None and day == previous_day + timedelta(days=1):
+                streak += 1
+            else:
+                streak = 1
+
+            longest = max(longest, streak)
+            previous_day = day
+
+        return {
+            "current": current,
+            "longest": longest
+        }

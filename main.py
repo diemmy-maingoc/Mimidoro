@@ -329,6 +329,43 @@ class MimidoroApp(ctk.CTk):
         )
         self.task_stats_label.pack(pady=10)
 
+        # Monthly statistics section
+        self.monthly_title = ctk.CTkLabel(
+            self.stats_frame,
+            text="This Month",
+            font=ctk.CTkFont(size=18, weight="bold")
+        )
+        self.monthly_title.pack(pady=(20, 10))
+
+        self.monthly_focus_label = ctk.CTkLabel(
+            self.stats_frame,
+            text="",
+            font=ctk.CTkFont(size=15)
+        )
+        self.monthly_focus_label.pack(pady=5)
+
+        self.monthly_sessions_label = ctk.CTkLabel(
+            self.stats_frame,
+            text="",
+            font=ctk.CTkFont(size=15)
+        )
+        self.monthly_sessions_label.pack(pady=5)
+
+        # Study streak section
+        self.current_streak_label = ctk.CTkLabel(
+            self.stats_frame,
+            text="",
+            font=ctk.CTkFont(size=15)
+        )
+        self.current_streak_label.pack(pady=(15, 5))
+
+        self.longest_streak_label = ctk.CTkLabel(
+            self.stats_frame,
+            text="",
+            font=ctk.CTkFont(size=15)
+        )
+        self.longest_streak_label.pack(pady=5)
+
         # Weekly chart title
         self.weekly_title = ctk.CTkLabel(
             self.stats_frame,
@@ -730,7 +767,7 @@ class MimidoroApp(ctk.CTk):
             )
 
         self.refresh_ui()
-        self.refresh_weekly_chart()
+        self.refresh_stats()
 
     def on_close(self):
 
@@ -1032,6 +1069,49 @@ class MimidoroApp(ctk.CTk):
 
         self.task_stats_label.configure(
             text=f"✅ Tasks Completed: {completed_tasks}"
+        )
+
+        # Monthly statistics
+        monthly = self.db.get_monthly_stats()
+
+        monthly_hours, monthly_remainder = divmod(
+            monthly["seconds"], 3600
+        )
+        monthly_minutes = monthly_remainder // 60
+
+        self.monthly_title.configure(
+            text=self.t("monthly_stats")
+        )
+
+        self.monthly_focus_label.configure(
+            text=(
+                f"🍅 {self.t('monthly_focus')}: "
+                f"{monthly_hours}h {monthly_minutes}m"
+            )
+        )
+
+        self.monthly_sessions_label.configure(
+            text=(
+                f"⏱️ {self.t('monthly_sessions')}: "
+                f"{monthly['sessions']}"
+            )
+        )
+
+        # Study streak
+        streak = self.db.get_study_streak()
+
+        self.current_streak_label.configure(
+            text=(
+                f"🔥 {self.t('current_streak')}: "
+                f"{streak['current']} {self.t('days')}"
+            )
+        )
+
+        self.longest_streak_label.configure(
+            text=(
+                f"🏆 {self.t('longest_streak')}: "
+                f"{streak['longest']} {self.t('days')}"
+            )
         )
 
         self.refresh_weekly_chart()
