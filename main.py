@@ -8,6 +8,9 @@ from timer import PomodoroTimer
 from translations import TRANSLATIONS
 from settings import load_settings, save_settings
 
+from matplotlib.figure import Figure
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+
 import tkinter as tk
 
 # Application colors
@@ -326,6 +329,33 @@ class MimidoroApp(ctk.CTk):
         )
         self.task_stats_label.pack(pady=10)
 
+        # Weekly chart title
+        self.weekly_title = ctk.CTkLabel(
+            self.stats_frame,
+            text="Focus Time - Last 7 Days",
+            font=ctk.CTkFont(
+                size=16,
+                weight="bold"
+            )
+        )
+        self.weekly_title.pack(pady=(20, 10))
+
+        # Chart container
+        self.chart_frame = ctk.CTkFrame(
+            self.stats_frame,
+            corner_radius=12
+        )
+        self.chart_frame.pack(
+            fill="x",
+            padx=5,
+            pady=(0, 15)
+        )
+
+        # Matplotlib objects
+        self.chart_figure = None
+        self.chart_canvas = None
+
+        # Initial statistics
         self.refresh_stats()
 
     def create_settings_tab(self):
@@ -652,6 +682,14 @@ class MimidoroApp(ctk.CTk):
             placeholder_text=self.t("task_placeholder")
         )"""
 
+        self.stats_title.configure(
+            text=self.t("my_progress")
+        )
+
+        self.weekly_title.configure(
+            text=self.t("weekly_focus")
+        )
+
     def toggle_theme(self):
 
         if self.theme_switch.get() == 1:
@@ -662,6 +700,7 @@ class MimidoroApp(ctk.CTk):
         ctk.set_appearance_mode(self.appearance)
 
         self.update_task_entry_theme()
+        self.refresh_weekly_chart()
 
         self.settings["appearance"] = self.appearance
 
@@ -691,6 +730,7 @@ class MimidoroApp(ctk.CTk):
             )
 
         self.refresh_ui()
+        self.refresh_weekly_chart()
 
     def on_close(self):
 
@@ -992,6 +1032,116 @@ class MimidoroApp(ctk.CTk):
 
         self.task_stats_label.configure(
             text=f"✅ Tasks Completed: {completed_tasks}"
+        )
+
+        self.refresh_weekly_chart()
+
+    def refresh_weekly_chart(self):
+
+        # Get weekly data
+        weekly_data = self.db.get_weekly_stats()
+
+        dates = [
+            item["date"][5:]
+            for item in weekly_data
+        ]
+
+        minutes = [
+            item["minutes"]
+            for item in weekly_data
+        ]
+
+        # Colors for Light/Dark Mode
+        if self.appearance == "Dark":
+            background = "#342F3B"
+            text_color = "#F8EDE7"
+            grid_color = "#625A68"
+        else:
+            background = "#FFF8F2"
+            text_color = "#574B48"
+            grid_color = "#E7D8D1"
+
+        # Remove previous chart
+        if self.chart_canvas is not None:
+            self.chart_canvas.get_tk_widget().destroy()
+
+        if self.chart_figure is not None:
+            self.chart_figure.clear()
+
+        # Create figure
+        self.chart_figure = Figure(
+            figsize=(4, 2.5),
+            dpi=100,
+            facecolor=background
+        )
+
+        ax = self.chart_figure.add_subplot(111)
+
+        ax.set_facecolor(background)
+
+        # Draw bars
+        ax.bar(
+            dates,
+            minutes,
+            color=TOMATO_COLOR,
+            width=0.6
+        )
+
+        # Axis styling
+        ax.tick_params(
+            axis="both",
+            colors=text_color,
+            labelsize=8
+        )
+        ax.tick_params(axis="x", labelrotation=35)
+
+        ax.set_ylabel(
+            self.t("focus_minutes"),
+            color=text_color,
+            fontsize=9
+        )
+
+        ax.grid(
+            axis="y",
+            color=grid_color,
+            alpha=0.5
+        )
+
+        ax.set_axisbelow(True)
+
+        # Hide borders
+        for spine in ax.spines.values():
+            spine.set_visible(False)
+
+        # Show empty state
+        if not any(minutes):
+            ax.text(
+                0.5,
+                0.5,
+                self.t("no_focus_data"),
+                ha="center",
+                va="center",
+                transform=ax.transAxes,
+                color=text_color,
+                fontsize=10
+            )
+
+        # Adjust layout
+        self.chart_figure.tight_layout()
+
+        # Embed chart
+        self.chart_canvas = FigureCanvasTkAgg(
+            self.chart_figure,
+            master=self.chart_frame
+        )
+
+        self.chart_canvas.draw()
+
+        self.chart_canvas.get_tk_widget().pack(
+            fill="both",
+            expand=True,
+            padx=5,
+            pady=5
         )
 if __name__ == "__main__":
     app = MimidoroApp()

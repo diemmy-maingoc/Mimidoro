@@ -38,6 +38,10 @@ TRANSLATIONS = {
         "delete_task": "Delete Task",
         "confirm_delete": "Are you sure you want to delete this task?",
         "active_task": "Current Task",
+        "my_progress": "My Progress",
+        "weekly_focus": "Focus Time - Last 7 Days",
+        "focus_minutes": "Minutes",
+        "no_focus_data": "No focus sessions yet",
     },
 
     "vi": {
@@ -79,5 +83,9 @@ TRANSLATIONS = {
         "delete_task": "Xóa công việc",
         "confirm_delete": "Bạn có chắc muốn xóa công việc này?",
         "active_task": "Công việc hiện tại",
+        "my_progress": "Tiến độ của tôi",
+        "weekly_focus": "Thời gian tập trung - 7 ngày gần nhất",
+        "focus_minutes": "Phút",
+        "no_focus_data": "Chưa có phiên tập trung nào",
     }
 }
